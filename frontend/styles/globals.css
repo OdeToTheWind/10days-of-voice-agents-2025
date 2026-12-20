@@ -4,72 +4,116 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* Green palette (columns: olive, green, teal; rows dark -> light)
+     #253400 #003909 #003726 | #405600 #045E17 #005C41 | #5D7B00 #248430 #00835E
+     #7DA127 #4EA954 #00AC7D | #A6C56D #85CC87 #62D0A4 | #D3E7B4 #C2EBC2 #B3EDD3 */
+  --g-olive-1: #253400;
+  --g-green-1: #003909;
+  --g-teal-1: #003726;
+  --g-olive-2: #405600;
+  --g-green-2: #045e17;
+  --g-teal-2: #005c41;
+  --g-olive-3: #5d7b00;
+  --g-green-3: #248430;
+  --g-teal-3: #00835e;
+  --g-olive-4: #7da127;
+  --g-green-4: #4ea954;
+  --g-teal-4: #00ac7d;
+  --g-olive-5: #a6c56d;
+  --g-green-5: #85cc87;
+  --g-teal-5: #62d0a4;
+  --g-olive-6: #d3e7b4;
+  --g-green-6: #c2ebc2;
+  --g-teal-6: #b3edd3;
+
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: color-mix(in srgb, var(--g-olive-6) 22%, white);
+  --foreground: var(--g-green-1);
+  --card: color-mix(in srgb, var(--g-green-6) 10%, white);
+  --card-foreground: var(--g-green-1);
+  --popover: color-mix(in srgb, var(--g-green-6) 10%, white);
+  --popover-foreground: var(--g-green-1);
+  --primary: var(--g-green-2);
+  --primary-hover: var(--g-green-1);
+  --primary-foreground: #ffffff;
+  --secondary: color-mix(in srgb, var(--g-green-6) 55%, white);
+  --secondary-foreground: var(--g-green-1);
+  --muted: color-mix(in srgb, var(--g-olive-6) 60%, white);
+  --muted-foreground: var(--g-green-3);
+  --accent: var(--g-green-6);
+  --accent-foreground: var(--g-green-1);
+  --destructive: var(--g-olive-1);
+  --border: var(--g-green-6);
+  --input: var(--g-green-6);
+  --ring: var(--g-green-4);
+  --chart-1: var(--g-green-3);
+  --chart-2: var(--g-teal-3);
+  --chart-3: var(--g-olive-3);
+  --chart-4: var(--g-green-4);
+  --chart-5: var(--g-teal-4);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--g-green-1);
+  --sidebar-primary: var(--g-green-2);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--g-green-6);
+  --sidebar-accent-foreground: var(--g-green-1);
+  --sidebar-border: var(--g-green-6);
+  --sidebar-ring: var(--g-green-4);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.269 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.371 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.439 0 0);
+  --background: color-mix(in srgb, var(--g-green-1) 55%, black);
+  --foreground: var(--g-olive-6);
+  --card: var(--g-green-1);
+  --card-foreground: var(--g-olive-6);
+  --popover: var(--g-green-1);
+  --popover-foreground: var(--g-olive-6);
+  --primary: var(--g-green-4);
+  --primary-hover: var(--g-green-5);
+  --primary-foreground: var(--g-green-1);
+  --secondary: var(--g-green-2);
+  --secondary-foreground: var(--g-olive-6);
+  --muted: color-mix(in srgb, var(--g-green-2) 60%, var(--g-green-1));
+  --muted-foreground: var(--g-green-5);
+  --accent: var(--g-green-2);
+  --accent-foreground: var(--g-olive-6);
+  --destructive: var(--g-olive-5);
+  --border: var(--g-green-2);
+  --input: var(--g-green-2);
+  --ring: var(--g-green-4);
+  --chart-1: var(--g-green-4);
+  --chart-2: var(--g-teal-4);
+  --chart-3: var(--g-olive-4);
+  --chart-4: var(--g-green-5);
+  --chart-5: var(--g-teal-5);
+  --sidebar: var(--g-green-1);
+  --sidebar-foreground: var(--g-olive-6);
+  --sidebar-primary: var(--g-green-4);
+  --sidebar-primary-foreground: var(--g-green-1);
+  --sidebar-accent: var(--g-green-2);
+  --sidebar-accent-foreground: var(--g-olive-6);
+  --sidebar-border: var(--g-green-2);
+  --sidebar-ring: var(--g-green-4);
+}
+
+/* Per-agent colours: lib/voice-agents.ts sets --agent-strong/mid/soft/light on an element
+   with this class; these variables pick the right ones for light and dark mode. */
+.agent-theme {
+  --a-text: var(--agent-strong);
+  --a-badge-bg: var(--agent-strong);
+  --a-badge-fg: #ffffff;
+  --a-visual: var(--agent-mid);
+  --a-tint: color-mix(in srgb, var(--agent-soft) 55%, white);
+  --a-tint-strong: var(--agent-soft);
+}
+
+.dark .agent-theme {
+  --a-text: var(--agent-light);
+  --a-badge-bg: var(--agent-mid);
+  --a-badge-fg: var(--g-green-1);
+  --a-visual: var(--agent-mid);
+  --a-tint: color-mix(in srgb, var(--agent-strong) 35%, var(--g-green-1));
+  --a-tint-strong: color-mix(in srgb, var(--agent-strong) 70%, var(--g-green-1));
 }
 
 @theme inline {

@@ -5,16 +5,19 @@ import type { AppConfig } from '@/app-config';
 import { SessionProvider } from '@/components/app/session-provider';
 import { ViewController } from '@/components/app/view-controller';
 import { Toaster } from '@/components/livekit/toaster';
+import { type VoiceAgentInfo, agentStyle } from '@/lib/voice-agents';
 
 interface AppProps {
   appConfig: AppConfig;
+  agent: VoiceAgentInfo;
 }
 
-export function App({ appConfig }: AppProps) {
+/** One agent's page: its intro, then the call with live transcript. */
+export function App({ appConfig, agent }: AppProps) {
   return (
     <SessionProvider appConfig={appConfig}>
-      <main className="grid min-h-svh grid-cols-1 place-content-center">
-        <ViewController />
+      <main className="agent-theme grid min-h-svh grid-cols-1" style={agentStyle(agent)}>
+        <ViewController agent={agent} />
       </main>
       <StartAudio label="Start Audio" />
       <RoomAudioRenderer />

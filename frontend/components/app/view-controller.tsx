@@ -3,11 +3,12 @@
 import { useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useRoomContext } from '@livekit/components-react';
+import { AgentIntro } from '@/components/app/agent-intro';
 import { useSession } from '@/components/app/session-provider';
 import { SessionView } from '@/components/app/session-view';
-import { WelcomeView } from '@/components/app/welcome-view';
+import { type VoiceAgentInfo } from '@/lib/voice-agents';
 
-const MotionWelcomeView = motion.create(WelcomeView);
+const MotionAgentIntro = motion.create(AgentIntro);
 const MotionSessionView = motion.create(SessionView);
 
 const VIEW_MOTION_PROPS = {
@@ -28,7 +29,7 @@ const VIEW_MOTION_PROPS = {
   },
 };
 
-export function ViewController() {
+export function ViewController({ agent }: { agent: VoiceAgentInfo }) {
   const room = useRoomContext();
   const isSessionActiveRef = useRef(false);
   const { appConfig, isSessionActive, startSession } = useSession();
@@ -45,9 +46,14 @@ export function ViewController() {
 
   return (
     <AnimatePresence mode="wait">
-      {/* Welcome screen */}
+      {/* Agent page before the call */}
       {!isSessionActive && (
-        <MotionWelcomeView key="welcome" {...VIEW_MOTION_PROPS} onStartCall={startSession} />
+        <MotionAgentIntro
+          key="intro"
+          {...VIEW_MOTION_PROPS}
+          agent={agent}
+          onStartCall={() => startSession(agent.key)}
+        />
       )}
       {/* Session view */}
       {isSessionActive && (
@@ -55,6 +61,7 @@ export function ViewController() {
           key="session-view"
           {...VIEW_MOTION_PROPS}
           appConfig={appConfig}
+          agent={agent}
           onAnimationComplete={handleAnimationComplete}
         />
       )}

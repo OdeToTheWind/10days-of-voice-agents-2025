@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { motion } from 'motion/react';
+import { type AgentState, BarVisualizer, useVoiceAssistant } from '@livekit/components-react';
 import type { AppConfig } from '@/app-config';
-import { ChatTranscript } from '@/components/app/chat-transcript';
-import { PreConnectMessage } from '@/components/app/preconnect-message';
-import { useSession } from '@/components/app/session-provider';
-import { TileLayout } from '@/components/app/tile-layout';
+import { LiveTranscript } from '@/components/app/live-transcript';
+import { AgentMonogram } from '@/components/home/agent-monogram';
 import {
   AgentControlBar,
   type ControlBarControls,
@@ -15,139 +14,120 @@ import { useChatMessages } from '@/hooks/useChatMessages';
 import { useConnectionTimeout } from '@/hooks/useConnectionTimout';
 import { useDebugMode } from '@/hooks/useDebug';
 import { cn } from '@/lib/utils';
-import { getVoiceAgent } from '@/lib/voice-agents';
-import { ScrollArea } from '../livekit/scroll-area/scroll-area';
-
-const MotionBottom = motion.create('div');
+import { type VoiceAgentInfo } from '@/lib/voice-agents';
 
 const IN_DEVELOPMENT = process.env.NODE_ENV !== 'production';
-const BOTTOM_VIEW_MOTION_PROPS = {
-  variants: {
-    visible: {
-      opacity: 1,
-      translateY: '0%',
-    },
-    hidden: {
-      opacity: 0,
-      translateY: '100%',
-    },
-  },
-  initial: 'hidden',
-  animate: 'visible',
-  exit: 'hidden',
-  transition: {
-    duration: 0.3,
-    delay: 0.5,
-    ease: 'easeOut',
-  },
+
+const STATE_LABELS: Partial<Record<AgentState, string>> = {
+  connecting: 'Connecting…',
+  initializing: 'Getting ready…',
+  listening: 'Listening',
+  thinking: 'Thinking…',
+  speaking: 'Speaking',
 };
 
-interface FadeProps {
-  top?: boolean;
-  bottom?: boolean;
-  className?: string;
-}
-
-export function Fade({ top = false, bottom = false, className }: FadeProps) {
-  return (
-    <div
-      className={cn(
-        'from-background pointer-events-none h-4 bg-linear-to-b to-transparent',
-        top && 'bg-linear-to-b',
-        bottom && 'bg-linear-to-t',
-        className
-      )}
-    />
-  );
-}
 interface SessionViewProps {
   appConfig: AppConfig;
+  agent: VoiceAgentInfo;
 }
 
 export const SessionView = ({
   appConfig,
+  agent,
   ...props
 }: React.ComponentProps<'section'> & SessionViewProps) => {
   useConnectionTimeout(200_000);
   useDebugMode({ enabled: IN_DEVELOPMENT });
 
   const messages = useChatMessages();
-  const { activeAgentKey } = useSession();
-  const activeAgent = getVoiceAgent(activeAgentKey);
-  const [chatOpen, setChatOpen] = useState(false);
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const { state: agentState, audioTrack } = useVoiceAssistant();
+  const stateLabel = STATE_LABELS[agentState] ?? 'Connecting…';
 
   const controls: ControlBarControls = {
     leave: true,
     microphone: true,
     chat: appConfig.supportsChatInput,
     camera: appConfig.supportsVideoInput,
-    screenShare: appConfig.supportsVideoInput,
+    screenShare: appConfig.supportsScreenShare,
   };
 
-  useEffect(() => {
-    const lastMessage = messages.at(-1);
-    const lastMessageIsLocal = lastMessage?.from?.isLocal === true;
-
-    if (scrollAreaRef.current && lastMessageIsLocal) {
-      scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
-    }
-  }, [messages]);
-
   return (
-    <section className="bg-background relative z-10 h-full w-full overflow-hidden" {...props}>
-      {/* Which agent this call is with */}
-      {activeAgent && (
-        <div className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4 md:top-6">
-          <div className="bg-background/90 border-border flex max-w-xl items-center gap-3 rounded-full border py-2 pr-5 pl-2 shadow-sm backdrop-blur">
+    <section
+      className="relative z-10 mx-auto flex h-svh w-full max-w-6xl flex-col gap-3 px-3 pt-16 pb-3 md:gap-4 md:px-6 md:pt-20 md:pb-6"
+      {...props}
+    >
+      {/* Agent header */}
+      <header className="flex items-center gap-3">
+        <AgentMonogram agent={agent} className="size-10 text-sm" />
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-[11px] font-bold tracking-wider text-[var(--a-text)] uppercase">
+            Day {String(agent.day).padStart(2, '0')} · {agent.role}
+          </p>
+          <h1 className="text-foreground truncate text-lg leading-tight font-semibold">
+            {agent.name}
+          </h1>
+        </div>
+        <span
+          className={cn(
+            'rounded-full border px-3 py-1 font-mono text-[11px] font-bold tracking-wider uppercase',
+            agentState === 'speaking'
+              ? 'border-transparent bg-[var(--a-badge-bg)] text-[var(--a-badge-fg)]'
+              : 'border-border text-foreground bg-card'
+          )}
+          aria-live="polite"
+        >
+          {stateLabel}
+        </span>
+      </header>
+
+      <div className="grid min-h-0 flex-1 grid-rows-[auto_1fr] gap-3 md:gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-1">
+        {/* Voice visual */}
+        <div className="border-border flex flex-col items-center justify-center gap-4 rounded-3xl border bg-[var(--a-tint)] p-4 lg:p-8">
+          <BarVisualizer
+            barCount={7}
+            state={agentState}
+            options={{ minHeight: 8 }}
+            trackRef={audioTrack}
+            className="flex h-20 w-full max-w-xs items-center justify-center gap-2 lg:h-48"
+          >
             <span
-              aria-hidden
-              className="size-3 shrink-0 rounded-full"
-              style={{ backgroundColor: activeAgent.accent, marginLeft: 8 }}
+              className={cn(
+                'min-h-2 w-4 rounded-full bg-[var(--a-visual)] opacity-40 transition-all duration-150 lg:w-6',
+                'data-[lk-highlighted=true]:opacity-100'
+              )}
             />
-            <p className="text-foreground truncate text-sm">
-              <span className="font-semibold">{activeAgent.name}</span>
-              <span className="text-muted-foreground hidden sm:inline">
-                {' '}
-                · Try: “{activeAgent.tryThis}”
-              </span>
-            </p>
+          </BarVisualizer>
+          <div className="hidden text-center lg:block">
+            <p className="text-foreground text-sm font-semibold">Try saying</p>
+            <ul className="mt-2 flex flex-wrap justify-center gap-2">
+              {agent.prompts.map((p) => (
+                <li
+                  key={p}
+                  className="bg-card text-foreground rounded-full border border-[var(--a-tint-strong)] px-3 py-1 text-xs"
+                >
+                  “{p}”
+                </li>
+              ))}
+            </ul>
+            {agent.note && <p className="text-muted-foreground mt-3 text-xs">{agent.note}</p>}
           </div>
         </div>
-      )}
-      {/* Chat Transcript */}
-      <div
-        className={cn(
-          'fixed inset-0 grid grid-cols-1 grid-rows-1',
-          !chatOpen && 'pointer-events-none'
-        )}
-      >
-        <Fade top className="absolute inset-x-4 top-0 h-40" />
-        <ScrollArea ref={scrollAreaRef} className="px-4 pt-40 pb-[150px] md:px-6 md:pb-[180px]">
-          <ChatTranscript
-            hidden={!chatOpen}
-            messages={messages}
-            className="mx-auto max-w-2xl space-y-3 transition-opacity duration-300 ease-out"
-          />
-        </ScrollArea>
+
+        {/* Live speech-to-text */}
+        <LiveTranscript
+          messages={messages}
+          agentName={agent.name}
+          className="bg-card border-border overflow-hidden rounded-3xl border"
+        />
       </div>
 
-      {/* Tile Layout */}
-      <TileLayout chatOpen={chatOpen} />
-
-      {/* Bottom */}
-      <MotionBottom
-        {...BOTTOM_VIEW_MOTION_PROPS}
-        className="fixed inset-x-3 bottom-0 z-50 md:inset-x-12"
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.3 }}
       >
-        {appConfig.isPreConnectBufferEnabled && (
-          <PreConnectMessage messages={messages} className="pb-4" />
-        )}
-        <div className="bg-background relative mx-auto max-w-2xl pb-3 md:pb-12">
-          <Fade bottom className="absolute inset-x-0 top-0 h-4 -translate-y-full" />
-          <AgentControlBar controls={controls} onChatOpenChange={setChatOpen} />
-        </div>
-      </MotionBottom>
+        <AgentControlBar controls={controls} className="mx-auto max-w-2xl" />
+      </motion.div>
     </section>
   );
 };

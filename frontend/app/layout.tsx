@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Public_Sans } from 'next/font/google';
 import localFont from 'next/font/local';
 import { headers } from 'next/headers';
@@ -37,6 +38,11 @@ const commitMono = localFont({
   ],
 });
 
+export async function generateMetadata(): Promise<Metadata> {
+  const { pageTitle, pageDescription } = await getAppConfig(await headers());
+  return { title: pageTitle, description: pageDescription };
+}
+
 interface RootLayoutProps {
   children: React.ReactNode;
 }
@@ -44,7 +50,6 @@ interface RootLayoutProps {
 export default async function RootLayout({ children }: RootLayoutProps) {
   const hdrs = await headers();
   const appConfig = await getAppConfig(hdrs);
-  const { pageTitle, pageDescription } = appConfig;
   const styles = getStyles(appConfig);
 
   return (
@@ -59,8 +64,6 @@ export default async function RootLayout({ children }: RootLayoutProps) {
     >
       <head>
         {styles && <style>{styles}</style>}
-        <title>{pageTitle}</title>
-        <meta name="description" content={pageDescription} />
         <ApplyThemeScript />
       </head>
       <body className="overflow-x-hidden">

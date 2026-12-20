@@ -1,7 +1,9 @@
 # 10 Days of Voice Agents — all ten agents in one app
 
-This branch (`merged_10_voiceagents`) combines the ten day branches (`Day_1` … `Day_10`) into one app:
-one landing page lists all ten agents, and one backend worker runs whichever agent you pick.
+This branch (`merged_10_voiceagents`) combines the ten day branches (`Day_1` … `Day_10`) into one app.
+The home page (`/`) lists all ten agents, each agent has its own page at `/agents/<agent-key>`
+(for example `/agents/day07-grocery`), and one backend worker runs whichever agent you call.
+During a call, everything you and the agent say appears as a live transcript that updates as you speak.
 
 | Day | Agent | What it does |
 |---|---|---|
@@ -18,9 +20,13 @@ one landing page lists all ten agents, and one backend worker runs whichever age
 
 ## How it fits together
 
-- **Frontend** (`frontend/`): the landing page (`components/app/welcome-view.tsx`) shows a card per agent,
-  listed in `lib/voice-agents.ts`. Starting a call asks `/api/connection-details` for a room named
-  `va-<agent-key>-<random>`.
+- **Frontend** (`frontend/`): the agents are listed in `lib/voice-agents.ts`. The home page is
+  `components/home/landing-page.tsx`; each agent page (`app/(app)/agents/[key]/page.tsx`) shows
+  `components/app/agent-intro.tsx`, then the call screen `components/app/session-view.tsx` with the
+  live speech-to-text panel `components/app/live-transcript.tsx`. Starting a call asks
+  `/api/connection-details` for a room named `va-<agent-key>-<random>`.
+- **Colours**: the site uses only the green palette defined at the top of `frontend/styles/globals.css`
+  (light and dark mode). Each agent gets one column of it (olive, green or teal) in `lib/voice-agents.ts`.
 - **Backend** (`backend/src/`): `agent.py` is still the entry point. It reads the agent key from the room
   name and runs that agent from `voice_agents/` (one module per day; shared voice pipeline in
   `voice_agents/common.py`; seed data in `voice_agents/data/`). Rooms without a key get the Day 1 assistant.

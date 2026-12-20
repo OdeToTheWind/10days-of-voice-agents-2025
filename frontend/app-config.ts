@@ -20,19 +20,20 @@ export interface AppConfig {
 }
 
 export const APP_CONFIG_DEFAULTS: AppConfig = {
-  companyName: 'LiveKit',
-  pageTitle: 'LiveKit Voice Agent',
-  pageDescription: 'A voice agent built with LiveKit',
+  companyName: '10 Days of Voice Agents',
+  pageTitle: '10 Days of Voice Agents',
+  pageDescription: 'Ten voice agents built with Murf Falcon TTS and LiveKit',
 
   supportsChatInput: true,
-  supportsVideoInput: true,
-  supportsScreenShare: true,
+  supportsVideoInput: false,
+  supportsScreenShare: false,
   isPreConnectBufferEnabled: true,
 
   logo: '/lk-logo.svg',
-  accent: '#002cf2',
+  // Colours come from the green palette in styles/globals.css.
+  accent: undefined,
   logoDark: '/lk-logo-dark.svg',
-  accentDark: '#1fd5f9',
+  accentDark: undefined,
   startButtonText: 'Start call',
 
   // for LiveKit Cloud Sandbox
