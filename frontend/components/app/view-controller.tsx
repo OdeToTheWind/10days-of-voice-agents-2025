@@ -47,12 +47,7 @@ export function ViewController() {
     <AnimatePresence mode="wait">
       {/* Welcome screen */}
       {!isSessionActive && (
-        <MotionWelcomeView
-          key="welcome"
-          {...VIEW_MOTION_PROPS}
-          startButtonText={appConfig.startButtonText}
-          onStartCall={startSession}
-        />
+        <MotionWelcomeView key="welcome" {...VIEW_MOTION_PROPS} onStartCall={startSession} />
       )}
       {/* Session view */}
       {isSessionActive && (

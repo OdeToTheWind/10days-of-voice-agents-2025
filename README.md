@@ -1,3 +1,39 @@
+# 10 Days of Voice Agents — all ten agents in one app
+
+This branch (`merged_10_voiceagents`) combines the ten day branches (`Day_1` … `Day_10`) into one app:
+one landing page lists all ten agents, and one backend worker runs whichever agent you pick.
+
+| Day | Agent | What it does |
+|---|---|---|
+| 1 | Voice Assistant | General helper |
+| 2 | Brew Haven Barista | Takes a coffee order and saves it |
+| 3 | Wellness Companion | Daily mood, energy and goals check-in, with a log |
+| 4 | Teach-the-Tutor | Geography tutor with learn, quiz and teach-back modes (a voice per mode) |
+| 5 | Razorpay SDR | Answers FAQ questions and captures a sales lead |
+| 6 | Fraud Alert Desk | Demo bank fraud call with identity check (demo user: John, answer 2345) |
+| 7 | Blink Basket | Grocery cart, recipes and order placement |
+| 8 | Moon Nexus Game Master | Short choose-your-path fantasy adventure |
+| 9 | NovaCart Shopper | Catalog search by price, colour and size; cart and checkout |
+| 10 | Improv Battle | Improv game show host |
+
+## How it fits together
+
+- **Frontend** (`frontend/`): the landing page (`components/app/welcome-view.tsx`) shows a card per agent,
+  listed in `lib/voice-agents.ts`. Starting a call asks `/api/connection-details` for a room named
+  `va-<agent-key>-<random>`.
+- **Backend** (`backend/src/`): `agent.py` is still the entry point. It reads the agent key from the room
+  name and runs that agent from `voice_agents/` (one module per day; shared voice pipeline in
+  `voice_agents/common.py`; seed data in `voice_agents/data/`). Rooms without a key get the Day 1 assistant.
+- Orders, leads and logs that agents write go to `backend/runtime-data/` (git-ignored).
+
+To add an agent: add a module with an async `run(ctx)` in `backend/src/voice_agents/`, register it in
+`voice_agents/__init__.py`, and add a card in `frontend/lib/voice-agents.ts` with the same key.
+
+Run it exactly as in the Quick Start below (`./start_app.sh`, or the backend and frontend separately).
+Offline tests for every agent's tools: `cd backend && uv run pytest tests/test_voice_agents.py`.
+
+---
+
 # AI Voice Agents Challenge - Starter Repository
 
 Welcome to the **AI Voice Agents Challenge** by [murf.ai](https://murf.ai)!

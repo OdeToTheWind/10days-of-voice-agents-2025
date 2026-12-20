@@ -10,3 +10,5 @@ KMS
 *.egg-info
 .pytest_cache
 .ruff_cache
+# Files the voice agents write while running (orders, leads, logs)
+runtime-data/

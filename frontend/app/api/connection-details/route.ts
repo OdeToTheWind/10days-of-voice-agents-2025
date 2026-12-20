@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { AccessToken, type AccessTokenOptions, type VideoGrant } from 'livekit-server-sdk';
 import { RoomConfiguration } from '@livekit/protocol';
+import { VOICE_AGENT_KEYS } from '@/lib/voice-agents';
 
 type ConnectionDetails = {
   serverUrl: string;
@@ -32,11 +33,18 @@ export async function POST(req: Request) {
     // Parse agent configuration from request body
     const body = await req.json();
     const agentName: string = body?.room_config?.agents?.[0]?.agent_name;
+    // Which of the ten voice agents to talk to. The backend reads it from the room name.
+    const requested: unknown = body?.voice_agent;
+    const voiceAgent =
+      typeof requested === 'string' && VOICE_AGENT_KEYS.includes(requested) ? requested : undefined;
 
     // Generate participant token
     const participantName = 'user';
     const participantIdentity = `voice_assistant_user_${Math.floor(Math.random() * 10_000)}`;
-    const roomName = `voice_assistant_room_${Math.floor(Math.random() * 10_000)}`;
+    const roomSuffix = crypto.randomUUID().slice(0, 8);
+    const roomName = voiceAgent
+      ? `va-${voiceAgent}-${roomSuffix}`
+      : `voice_assistant_room_${roomSuffix}`;
 
     const participantToken = await createParticipantToken(
       { identity: participantIdentity, name: participantName },

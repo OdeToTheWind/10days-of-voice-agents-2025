@@ -8,7 +8,8 @@ import { useRoom } from '@/hooks/useRoom';
 const SessionContext = createContext<{
   appConfig: AppConfig;
   isSessionActive: boolean;
-  startSession: () => void;
+  activeAgentKey?: string;
+  startSession: (agentKey?: string) => void;
   endSession: () => void;
 }>({
   appConfig: APP_CONFIG_DEFAULTS,
@@ -23,10 +24,10 @@ interface SessionProviderProps {
 }
 
 export const SessionProvider = ({ appConfig, children }: SessionProviderProps) => {
-  const { room, isSessionActive, startSession, endSession } = useRoom(appConfig);
+  const { room, isSessionActive, activeAgentKey, startSession, endSession } = useRoom(appConfig);
   const contextValue = useMemo(
-    () => ({ appConfig, isSessionActive, startSession, endSession }),
-    [appConfig, isSessionActive, startSession, endSession]
+    () => ({ appConfig, isSessionActive, activeAgentKey, startSession, endSession }),
+    [appConfig, isSessionActive, activeAgentKey, startSession, endSession]
   );
 
   return (

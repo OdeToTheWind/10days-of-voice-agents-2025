@@ -1,7 +1,7 @@
 import pytest
 from livekit.agents import AgentSession, inference, llm
 
-from agent import Assistant
+from voice_agents.day01_assistant import Assistant
 
 
 def _llm() -> llm.LLM:

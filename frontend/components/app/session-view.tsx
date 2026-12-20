@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import type { AppConfig } from '@/app-config';
 import { ChatTranscript } from '@/components/app/chat-transcript';
 import { PreConnectMessage } from '@/components/app/preconnect-message';
+import { useSession } from '@/components/app/session-provider';
 import { TileLayout } from '@/components/app/tile-layout';
 import {
   AgentControlBar,
@@ -14,6 +15,7 @@ import { useChatMessages } from '@/hooks/useChatMessages';
 import { useConnectionTimeout } from '@/hooks/useConnectionTimout';
 import { useDebugMode } from '@/hooks/useDebug';
 import { cn } from '@/lib/utils';
+import { getVoiceAgent } from '@/lib/voice-agents';
 import { ScrollArea } from '../livekit/scroll-area/scroll-area';
 
 const MotionBottom = motion.create('div');
@@ -70,6 +72,8 @@ export const SessionView = ({
   useDebugMode({ enabled: IN_DEVELOPMENT });
 
   const messages = useChatMessages();
+  const { activeAgentKey } = useSession();
+  const activeAgent = getVoiceAgent(activeAgentKey);
   const [chatOpen, setChatOpen] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
@@ -92,6 +96,25 @@ export const SessionView = ({
 
   return (
     <section className="bg-background relative z-10 h-full w-full overflow-hidden" {...props}>
+      {/* Which agent this call is with */}
+      {activeAgent && (
+        <div className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4 md:top-6">
+          <div className="bg-background/90 border-border flex max-w-xl items-center gap-3 rounded-full border py-2 pr-5 pl-2 shadow-sm backdrop-blur">
+            <span
+              aria-hidden
+              className="size-3 shrink-0 rounded-full"
+              style={{ backgroundColor: activeAgent.accent, marginLeft: 8 }}
+            />
+            <p className="text-foreground truncate text-sm">
+              <span className="font-semibold">{activeAgent.name}</span>
+              <span className="text-muted-foreground hidden sm:inline">
+                {' '}
+                · Try: “{activeAgent.tryThis}”
+              </span>
+            </p>
+          </div>
+        </div>
+      )}
       {/* Chat Transcript */}
       <div
         className={cn(
